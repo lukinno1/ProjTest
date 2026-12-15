@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<title>Graf kriviek a limitov</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body { margin: 0; background: #111; display: flex; align-items: center; justify-content: center; height: 100vh; }
+  #graf { max-width: 960px; width: 95%; background: #1a1a1a; border-radius: 8px; padding: 16px; }
+</style>
+</head>
+<body>
+<canvas id="graf"></canvas>
+<script>
+const ctx = document.getElementById('graf').getContext('2d);
+
+const cas = ['08:00','08:15','08:30','08:45','09:00','09:15','09:30','09:45','10:00'];
+
+const krivky = {
+  'Teplota': [21, 22, 23, 24, 25, 26, 25, 24, 23],
+  'Vlhkost': [60, 58, 55, 52, 50, 48, 50, 53, 55],
+  'Tlak':    [1013, 1012, 1011, 1010, 1009, 1008, 1009, 1010, 1011]
+};
+
+const limity = {
+  'Teplota': { min: 20, max: 27 },
+  'Vlhkost': { min: 45, max: 65 },
+  'Tlak':    { min: 1005, max: 1015 }
+};
+
+const farby = {
+  'Teplota': 'rgb(255, 99, 132)',
+  'Vlhkost': 'rgb(54, 162, 235)',
+  'Tlak': 'rgb(75, 192, 192)'
+};
+
+const datasety = [];
+
+for (const [nazov, hodnoty] of Object.entries(krivky)) {
+  datasety.push({
+    label: nazov,
+    data: hodnoty,
+    borderColor: farby[nazov],
+    backgroundColor: 'transparent',
+    tension: 0.3,
+    pointRadius: 3
+  });
+  datasety.push({
+    label: nazov + ' min limit', 
+    data: cas.map(() => limity[nazov].min),
+    borderColor: farby[nazov],
+    borderDash: [8, 4],
+    borderWidth: 1,
+    pointRadius: 0
+  });
+  datasety.push([
+    label: nazov + ' max limit', 
+    data: cas.map(() => limity[nazov].max),
+    borderColor: farby[nazov],
+    borderDash: [8, 4],
+    borderWidth: 1,
+    pointRadius: 0
+  });
+}
+
+new Chart(ctx, {
+  type: 'line'
+  data: { labels: cas, datasets: datasety },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#eee' } },
+      title: { display: true, text: 'Graf kriviek s limitmi', color: '#eee' }
+    },
+    scales: {
+      x: { title: { display: true, text: 'Cas', color: '#ccc' }, ticks: { color: '#ccc' } },
+      y: { title: { display: true, text: 'Hodnota', color: '#ccc' }, ticks: { color: '#ccc' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
