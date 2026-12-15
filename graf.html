@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="UTF-8">
-<title>Graf hodnoty a limitov</title>
+<title>Graf hodnoty a limitov - WinCC OA</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   body { margin: 0; background: #111; display: flex; align-items: center; justify-content: center; height: 100vh; }
@@ -14,17 +14,24 @@
 <script>
 const ctx = document.getElementById('graf').getContext('2d);
 
-const cas = ['08:00','08:15','08:30','08:45','09:00','09:15','09:30','09:45','10:00'];
+// ============================================================
+// VSTUPNE DATA Z WinCC OA
+// WinCC OA nastavi tieto premenne (napr. cez HTTP alebo WebSocket)
+// Format: window.winccData = { cas: [...], hodnota: [...], limity: [...] }
+// Ak winccData neexistuje, pouziju sa ukazkove data
+// ============================================================
 
-// Hlavna hodnota - jedna krivka
-const hodnota = [21, 22, 23, 24, 25, 26, 25, 24, 23];
+const ukazkoveData = {
+  cas: ['08:00','08:15','08:30','08:45','09:00','09:15','09:30','09:45','10:00'],
+  hodnota: [21, 22, 23, 24, 25, 26, 25, 24, 23],
+  limity: [
+    { nazov: 'Min', hodnota: 20, farba: 'rgb(255, 99, 132)', styl: [8, 4] },
+    { nazov: 'Max', hodnota: 27, farba: 'rgb(255, 99, 132)', styl: [8, 4] },
+    { nazov: 'Varovanie', hodnota: 25, farba: 'rgb(255, 206, 86)', styl: [2, 2] }
+  ]
+};
 
-// Limity - mozes pridat alebo odobrat lubovolny pocet
-const limity = [
-  { nazov: 'Min', hodnota: 20, farba: 'rgb(255, 99, 132)', styl: [8, 4] },
-  { nazov: 'Max', hodnota: 27, farba: 'rgb(255, 99, 132)', styl: [8, 4] },
-  { nazov: 'Varovanie', hodnota: 25, farba: 'rgb(255, 206, 86)', styl: [2, 2] }
-];
+const data = window.winccData || ukazkoveData;
 
 const farbaHodnoty = 'rgb(54, 162, 235)';
 
@@ -33,7 +40,7 @@ const datasety = [];
 // Hlavna krivka hodnoty
 datasety.push({
   label: 'Hodnota'
-  data: hodnota,
+  data: data.hodnota,
   borderColor: farbaHodnoty,
   backgroundColor: 'transparent'
   tension: 0.3,
@@ -41,11 +48,11 @@ datasety.push({
   borderWidth: 2
 });
 
-// Limity - kazdy je samostatna krivka
-for (const limit of limity) {
+// Limity - kazdy je samostatna krivka, pocet je lubovolny
+for (const limit of data.limity) {
   datasety.push([
     label: limit.nazov,
-    data: cas.map(() => limit.hodnota),
+    data: data.cas.map(() => limit.hodnota),
     borderColor: limit.farba,
     borderDash: limit.styl,
     borderWidth: 1,
@@ -55,7 +62,7 @@ for (const limit of limity) {
 
 new Chart(ctx, {
   type: 'line'
-  data: { labels: cas, datasets: datasety },
+  data: { labels: data.cas, datasets: datasety },
   options: {
     responsive: true,
     plugins: {
@@ -68,6 +75,12 @@ new Chart(ctx, {
     }
   }
 });
+
+// Funkcia na aktualizaciu grafu z WinCC OA bez obnovenia stranky
+window.updateGraf = function(noveData) {
+  window.winccData = noveData;
+  location.reload();
+};
 </script>
 </body>
 </html>
